@@ -1,0 +1,4 @@
+#!/bin/sh
+[ -z "${IPKG_INSTROOT:-}" ] && [ "$(cat /proc/1/comm 2>/dev/null)" = procd ] || exit 0
+rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/*.json
+/etc/init.d/rpcd reload

@@ -1,0 +1,3 @@
+# Optional IPv4 multicast listener on br-lan. No queries.
+config wrtsense 'main'
+	option mdns '0'

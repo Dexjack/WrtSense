@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+umask 077
+base=/tmp/wrtsense
+if ! mkdir -m 700 "$base" 2>/dev/null; then
+    ucode -e 'import * as fs from "fs";let d=fs.lstat("/tmp/wrtsense");if(d?.type!="directory" || d.uid!=0 || d.mode!=448) exit(1);' || exit 1
+fi
+export WRTSENSE_RAM="$base"
+if [ "${1:-}" = prepare ]; then
+    rm -f "$base/mdns.tsv" "$base/confirmed.tsv" "$base/traffic.tsv"
+    exit 0
+fi
+export WRTSENSE_MDNS="$(uci -q get wrtsense.main.mdns || printf 0)"
+refresh() {
+    local work
+    work=$(mktemp -d "$base/run.XXXXXX") || return 1
+    if ucode /usr/share/wrtsense/collect.uc "$work" &&
+       ln -s /etc/wrtsense/labels.tsv "$work/labels.tsv" &&
+       /usr/bin/wrtsense snapshot "$work" br-lan "$(date +%s)" >"$work/view" &&
+       mv "$work/view" "$base/view"; then
+        rm -rf "$work"
+        return 0
+    fi
+    rm -rf "$work"
+    return 1
+}
+if [ "${1:-}" = once ]; then export WRTSENSE_READONLY=1; refresh; exit $?; fi
+while :; do refresh || rm -f "$base/view" "$base/traffic.tsv"; sleep 10; done

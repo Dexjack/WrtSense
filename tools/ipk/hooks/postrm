@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs after the package files are gone; default_prerm() already stopped and
+# disabled /etc/init.d/wrtsense. Drop the LuCI/rpcd caches so the deleted menu
+# and ACL vanish immediately. /etc/wrtsense (owner labels) is never touched,
+# and nothing happens for an image install (IPKG_INSTROOT) or without procd.
+[ -n "${IPKG_INSTROOT}" ] && exit 0
+[ "$(cat /proc/1/comm 2>/dev/null)" = procd ] || exit 0
+rm -f /tmp/luci-indexcache*
+rm -rf /tmp/luci-modulecache
+/etc/init.d/rpcd reload 2>/dev/null
+exit 0

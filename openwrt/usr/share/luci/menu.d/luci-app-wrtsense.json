@@ -1,0 +1,1 @@
+{"admin/network/wrtsense":{"title":"My Network","order":5,"action":{"type":"view","path":"wrtsense/network"},"depends":{"acl":["luci-app-wrtsense"]}}}

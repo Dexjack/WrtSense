@@ -1,0 +1,11 @@
+#!/bin/sh
+[ -z "${IPKG_INSTROOT:-}" ] && [ "$(cat /proc/1/comm 2>/dev/null)" = procd ] || exit 0
+set -e
+/etc/init.d/wrtsense enable
+if /etc/init.d/wrtsense running >/dev/null 2>&1; then
+    /etc/init.d/wrtsense restart
+else
+    /etc/init.d/wrtsense start
+fi
+rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/*.json
+/etc/init.d/rpcd reload

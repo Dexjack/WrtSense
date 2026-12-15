@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+umask 077
+case "$1" in
+list) printf '%s\n' '{"list":{},"set":{"zone":"","mac":"","name":"","icon":""}}';;
+call)
+    read -r request || [ -n "$request" ]
+    view=/tmp/wrtsense/view
+    valid() {
+        ucode -e 'import * as fs from "fs";let d=fs.lstat("/tmp/wrtsense");if(d?.type!="directory" || d.uid!=0 || d.mode!=448) exit(1);let f=fs.lstat("/tmp/wrtsense/view"); if(f?.type!="file" || f.size==0 || time()-f.mtime>30 || time()<f.mtime) exit(1);'
+    }
+    case "$2" in
+    list) if valid; then cat "$view"; else printf '%s\n' '{"error":"snapshot unavailable"}'; fi;;
+    set)
+        fail(){ printf '%s\n' '{"ok":false}'; exit 0; }
+        valid || fail
+        field(){ printf '%s' "$request" | jsonfilter -e "@.$1"; }
+        zone=$(field zone) || fail
+        mac=$(field mac) || fail
+        name=$(field name) || fail
+        icon=$(field icon) || fail
+        [ "$zone" = br-lan ] || fail
+        jsonfilter -i "$view" -e '@.devices[*].mac' | grep -Fxq -e "$mac" || fail
+        mkdir -p /etc/wrtsense || fail
+        /usr/bin/wrtsense set /etc/wrtsense br-lan "$mac" "$name" "$icon" || fail
+        /usr/libexec/wrtsense-worker once || fail
+        printf '%s\n' '{"ok":true}' ;;
+    *) exit 1;;
+    esac;;
+*) exit 1;;
+esac

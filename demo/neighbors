@@ -1,0 +1,4 @@
+192.0.2.1 dev br-lan lladdr 02:00:00:00:00:01 REACHABLE
+192.0.2.2 dev br-lan lladdr 02:00:00:00:00:02 REACHABLE
+192.0.2.3 dev br-lan lladdr 02:00:00:00:00:03 REACHABLE
+192.0.2.4 dev br-lan lladdr 02:00:00:00:00:04 REACHABLE

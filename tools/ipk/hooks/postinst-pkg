@@ -1,0 +1,9 @@
+# Sourced by default_postinst(). LuCI caches the view index and rpcd caches
+# menu.d/acl.d, so refresh both. Nothing may happen when installing into an
+# image (IPKG_INSTROOT) or on a system that is not running procd.
+[ -n "${IPKG_INSTROOT}" ] && exit 0
+[ "$(cat /proc/1/comm 2>/dev/null)" = procd ] || exit 0
+rm -f /tmp/luci-indexcache*
+rm -rf /tmp/luci-modulecache
+/etc/init.d/rpcd reload 2>/dev/null
+exit 0
