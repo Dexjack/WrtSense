@@ -1,0 +1,49 @@
+name: build
+
+# Build-only: runs the r12 tests, builds the unsigned ARM64 .apk and .ipk from
+# the same commit, compares their payloads and publishes the packages as
+# workflow artifacts. There is no release, publish or deploy step.
+on:
+  push:
+  pull_request:
+
+# Least privilege: the job only reads the repository contents.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: tests, unsigned apk + ipk, payload parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Downloads the pinned tools (Rust 1.85.1 + aarch64 musl std, OpenWrt
+      # 25.12.6 SDK host apk, QEMU user-mode, LuCI po2lmo) and verifies every
+      # file against a hard-coded SHA256 before use.
+      - name: Bootstrap pinned tools
+        run: sh tools/ci/bootstrap-tools.sh "$RUNNER_TEMP/wrtsense-tools"
+
+      # Same script as a local run: tests, packages, apk extract, payload
+      # parity (modes and bytes), SHA256SUMS. Fails the job on any difference.
+      - name: Test, package, compare payloads, checksum
+        run: sh tools/ci/package-parity.sh "$RUNNER_TEMP/wrtsense-tools"
+
+      - name: Upload unsigned packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wrtsense-unsigned-${{ github.sha }}
+          path: |
+            out/apk/*.apk
+            out/ipk/*.ipk
+            out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

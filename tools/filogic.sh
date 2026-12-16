@@ -11,6 +11,10 @@ arch=aarch64_cortex-a53
 artifacts=out/apk
 version=0.1.0-r12
 triple=aarch64-unknown-linux-musl
+# apk mkpkg needs root, normally through an unprivileged user namespace. Hosts
+# that restrict those (Ubuntu 24.04 AppArmor, some CI images) can set WS_ROOT
+# to another prefix, for example WS_ROOT="sudo -n".
+: "${WS_ROOT:=unshare -Ur}"
 if [ "${WS_LAB:-0}" = 1 ]; then
   arch=x86_64; triple=x86_64-unknown-linux-musl; artifacts=out/lab-apk; QEMU=env
 fi
@@ -20,7 +24,11 @@ arm(){ "$R" --edition=2021 --target "$triple" -C linker=rust-lld -C opt-level=s 
 pkg(){
   name=$1; license=$2; description=$3; shift 3
   chmod -R go-w "$stage/$name"
-  unshare -Ur "$APK" mkpkg "$@" --files "$stage/$name" --info "name:$name" --info "version:$version" --info "arch:$arch" --info "license:$license" --info "description:$description" --output "$artifacts/$name-$version.apk"
+  # The package records the owning user and group of every payload file, so
+  # the staged tree must be root-owned; inside a user namespace it already is.
+  $WS_ROOT chown -R 0:0 "$stage/$name"
+  # shellcheck disable=SC2086 # WS_ROOT is a command prefix, not a single path
+  $WS_ROOT "$APK" mkpkg "$@" --files "$stage/$name" --info "name:$name" --info "version:$version" --info "arch:$arch" --info "license:$license" --info "description:$description" --output "$artifacts/$name-$version.apk"
   "$APK" verify --allow-untrusted "$artifacts/$name-$version.apk"
 }
 case ${1:-test} in
