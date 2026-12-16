@@ -42,6 +42,8 @@ cat /etc/openwrt_release
 
 Look for `DISTRIB_RELEASE` and `DISTRIB_ARCH`.
 
+Tested on the primary LAN bridge (`br-lan`). Guest networks and separate VLANs have not been verified.
+
 ## Choose your package
 
 Download the matching package from [GitHub Releases](https://github.com/Dexjack/WrtSense/releases).
@@ -84,7 +86,7 @@ opkg install /tmp/luci-app-wrtsense_0.1.0-r12_aarch64_cortex-a53.ipk
 
 ### Open WrtSense
 
-Refresh LuCI and open **My Network**.
+Refresh LuCI, then go to **Network → My Network**.
 
 ## Rollback and removal
 

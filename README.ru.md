@@ -23,6 +23,8 @@
 
 Нужны LuCI и доступ по SSH с правами администратора. Оба пакета собраны для `aarch64_cortex-a53`. Проверьте поля `DISTRIB_RELEASE` и `DISTRIB_ARCH` в `/etc/openwrt_release`.
 
+Проверено в основной локальной сети (`br-lan`). Работа в гостевых сетях и отдельных VLAN пока не проверена.
+
 1. Скачайте подходящий пакет и `SHA256SUMS` из одного [релиза](https://github.com/Dexjack/WrtSense/releases).
 2. На компьютере проверьте контрольную сумму: `sha256sum --ignore-missing -c SHA256SUMS`.
 3. Перед обновлением сохраните `/etc/config/wrtsense` и `/etc/wrtsense/labels.tsv`, если файлы существуют. Скопируйте пакет на роутер в `/tmp/`.
@@ -41,7 +43,7 @@ APK не подписан. Флаг `--allow-untrusted` разрешает ус�
 opkg install /tmp/luci-app-wrtsense_0.1.0-r12_aarch64_cortex-a53.ipk
 ```
 
-Обновите страницу LuCI и откройте **Моя сеть** (*My Network* при английском интерфейсе).
+Обновите страницу LuCI и откройте **Сеть → Моя сеть** (в английском интерфейсе: **Network → My Network**).
 
 ## Удаление и откат
 
