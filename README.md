@@ -8,7 +8,7 @@ See who's connected, how their Wi-Fi connection is performing, and how much traf
 
 [Releases](https://github.com/Dexjack/WrtSense/releases) · [Русский](README.ru.md)
 
-![Bootstrap: device list](docs/screenshots/bootstrap-en.png) ![Proton2025: device list](docs/screenshots/proton-en.png)
+![Bootstrap: device list](docs/screenshots/bootstrap-en.png) ![Proton2025: device card](docs/screenshots/proton-en.png)
 
 *Synthetic data. [Theme credits](THIRD_PARTY_NOTICES.md#documentation-screenshots).*
 
