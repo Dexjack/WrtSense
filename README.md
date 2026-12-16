@@ -6,9 +6,9 @@ See who's connected, how their Wi-Fi connection is performing, and how much traf
 
 **0.1.0-r12** · Prerelease · MIT · Dexjack
 
-[Releases](https://github.com/Dexjack/WrtSense/releases) · [Русский — быстрый старт](#быстрый-старт)
+[Releases](https://github.com/Dexjack/WrtSense/releases) · [Русский](README.ru.md)
 
-![Bootstrap: device list](docs/screenshots/bootstrap.png) ![Proton2025: device card](docs/screenshots/proton.png)
+![Bootstrap: device list](docs/screenshots/bootstrap-en.png) ![Proton2025: device list](docs/screenshots/proton-en.png)
 
 *Synthetic data. [Theme credits](THIRD_PARTY_NOTICES.md#documentation-screenshots).*
 
@@ -119,43 +119,6 @@ WrtSense processes network monitoring data locally on your router.
 Client information, signal readings, traffic measurements and custom labels are not sent to external services.
 
 No cloud account is required.
-
-## Быстрый старт
-
-WrtSense — локальный монитор устройств домашней сети в интерфейсе LuCI.
-
-Показывает текущий диапазон Wi-Fi, уровень сигнала и фактическую скорость передачи данных по беспроводным клиентам. Поддерживает собственные названия и иконки устройств.
-
-**Выберите пакет для своей версии OpenWrt:**
-
-- OpenWrt 25.12 — APK.
-- OpenWrt 24.10 — IPK (legacy).
-
-Архитектура обоих пакетов — `aarch64_cortex-a53`.
-
-Скачайте пакет из [Releases](https://github.com/Dexjack/WrtSense/releases), сверьте контрольную сумму с `SHA256SUMS` и загрузите файл на роутер в `/tmp/`.
-
-Перед обновлением сохраните конфигурацию, метки и настройки иконок.
-
-**OpenWrt 25.12:**
-
-```sh
-apk add --allow-untrusted /tmp/luci-app-wrtsense-0.1.0-r12.apk
-```
-
-APK не подписан. Используйте пакет только из доверенного источника.
-
-**OpenWrt 24.10:**
-
-```sh
-opkg install /tmp/luci-app-wrtsense_0.1.0-r12_aarch64_cortex-a53.ipk
-```
-
-Обновите страницу LuCI и откройте **My Network**.
-
-Измеряемая скорость включает трафик внутри локальной сети. Это не скорость соединения Wi-Fi (PHY) и не только интернет-трафик.
-
-Данные мониторинга не отправляются за пределы вашей сети.
 
 ## License
 
